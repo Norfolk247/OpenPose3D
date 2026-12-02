@@ -92,12 +92,21 @@ class App {
             <button id="btn-help" title="Help &amp; shortcuts" style="color:#aabbff;border-color:#334477;">❓ Help</button>
           </div>
           <div class="toolbar-right">
-            <label class="sdxl-label">
-              <span>Width</span>
-              <input id="out-width-slider" type="range"
-                min="0" max="${SDXL_SIZES.length - 1}" step="1" value="${DEFAULT_SDXL_IDX}">
-              <span id="out-size-display">${SDXL_SIZES[DEFAULT_SDXL_IDX][0]} × ${SDXL_SIZES[DEFAULT_SDXL_IDX][1]}</span>
-            </label>
+            <div class="resolution-controls">
+              <label>
+                <span>Width</span>
+                <input id="out-width" type="number"
+                  min="64" max="4096" step="1"
+                  value="${this.settings.outputWidth}">
+              </label>
+          
+              <label>
+                <span>Height</span>
+                <input id="out-height" type="number"
+                  min="64" max="4096" step="1"
+                  value="${this.settings.outputHeight}">
+              </label>
+            </div>
           </div>
         </header>
 
@@ -340,14 +349,25 @@ class App {
     }
 
     // Output size — SDXL presets slider
-    document.getElementById('out-width-slider').addEventListener('input', e => {
-      const idx = parseInt(e.target.value)
-      const [w, h] = SDXL_SIZES[idx]
-      this.settings.outputWidth = w
-      this.settings.outputHeight = h
-      document.getElementById('out-size-display').textContent = `${w} × ${h}`
+    const widthInput = document.getElementById('out-width')
+    const heightInput = document.getElementById('out-height')
+
+    const updateResolution = () => {
+      const width = Number(widthInput.value)
+      const height = Number(heightInput.value)
+
+      if (!widthInput.validity.valid || !heightInput.validity.valid) {
+        return
+      }
+
+      this.settings.outputWidth = width
+      this.settings.outputHeight = height
+
       this._render2D()
-    })
+    }
+
+    widthInput.addEventListener('change', updateResolution)
+    heightInput.addEventListener('change', updateResolution)
 
     // Body format
     document.getElementById('body-format').addEventListener('change', e => {
@@ -718,9 +738,11 @@ class App {
     })
     document.getElementById('out-width-slider').value = bestIdx
     document.getElementById('out-size-display').textContent = `${SDXL_SIZES[bestIdx][0]} × ${SDXL_SIZES[bestIdx][1]}`
-    // Snap settings to the chosen preset
-    this.settings.outputWidth = SDXL_SIZES[bestIdx][0]
-    this.settings.outputHeight = SDXL_SIZES[bestIdx][1]
+
+    document.getElementById('out-width').value =
+        this.settings.outputWidth
+    document.getElementById('out-height').value =
+        this.settings.outputHeight
   }
 
   // ─── UI Updates ───────────────────────────────────────────────────────────────
